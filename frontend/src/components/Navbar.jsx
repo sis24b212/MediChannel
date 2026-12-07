@@ -57,6 +57,9 @@ export default function Navbar() {
               <Link href="/manager" className="hover:text-teal-700 whitespace-nowrap">
                 Dashboard
               </Link>
+              <Link href="/manager/doctors" className="hover:text-teal-700 whitespace-nowrap">
+                Doctors
+              </Link>
               <Link href="/manager/sessions" className="hover:text-teal-700 whitespace-nowrap">
                 Sessions
               </Link>

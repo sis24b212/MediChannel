@@ -89,6 +89,27 @@ public class ManagerService {
         return roomRepository.save(r);
     }
 
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> listDoctorProfiles() {
+        return doctorRepository.findAll().stream()
+                .map(d -> {
+                    Map<String, Object> m = new HashMap<>();
+                    m.put("id", d.getId());
+                    m.put("userId", d.getUser().getId());
+                    m.put("fullName", d.getUser().getFullName());
+                    m.put("email", d.getUser().getEmail());
+                    m.put("slmcRegNo", d.getSlmcRegNo());
+                    m.put("specializationId", d.getSpecialization().getId());
+                    m.put("specializationName", d.getSpecialization().getName());
+                    m.put("qualifications", d.getQualifications());
+                    m.put("consultationFee", d.getConsultationFee());
+                    m.put("bio", d.getBio());
+                    m.put("active", d.isActive() && d.getUser().isActive());
+                    return m;
+                })
+                .toList();
+    }
+
     @CacheEvict(value = CacheConfig.DOCTORS_CACHE, allEntries = true)
     @Transactional
     public Doctor saveDoctorProfile(Long userId, String slmcRegNo, Long specializationId, String qualifications, BigDecimal fee, String bio) {

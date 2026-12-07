@@ -69,6 +69,13 @@ public class ManagerController {
                 .body(managerService.createRoom(body.getOrDefault("roomNumber", ""), body.getOrDefault("floor", ""), body.get("wing")));
     }
 
+    @GetMapping("/doctors")
+    public ResponseEntity<List<Map<String, Object>>> listDoctors() {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(managerService.listDoctorProfiles());
+    }
+
     @PostMapping("/doctors")
     public ResponseEntity<Doctor> saveDoctorProfile(@RequestBody Map<String, Object> body) {
         return ResponseEntity.status(HttpStatus.CREATED)
