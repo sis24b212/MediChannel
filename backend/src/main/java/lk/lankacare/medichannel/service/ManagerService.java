@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
+import java.time.ZoneId;
 
 /**
  * Manager operations (Point 3.3):
@@ -243,7 +244,7 @@ public class ManagerService {
     // Reception: today's appointments (STRICTLY excludes reasonForVisit / medical notes!)
     @Transactional(readOnly = true)
     public Page<Map<String, Object>> getReceptionAppointments(LocalDate date, int page, int size) {
-        LocalDate target = date != null ? date : LocalDate.now();
+        LocalDate target = date != null ? date : LocalDate.now(ZoneId.of("Asia/Colombo"));
         return appointmentRepository
                 .findBySessionSessionDateOrderBySessionStartTimeAscAppointmentNumberAsc(target, PageRequest.of(page, size))
                 .map(this::toReceptionDto);
@@ -285,6 +286,23 @@ public class ManagerService {
         return noticeRepository.save(n);
     }
 
+    @Transactional(readOnly = true)
+    public Page<Map<String, Object>> listFeedback(int page, int size) {
+        return feedbackRepository
+                .findByModerationStatusNotOrderByCreatedAtDesc("DELETED", PageRequest.of(page, size))
+                .map(fb -> {
+                    Map<String, Object> m = new HashMap<>();
+                    m.put("id", fb.getId());
+                    m.put("rating", fb.getRating());
+                    m.put("comment", fb.getComment());
+                    m.put("moderationStatus", fb.getModerationStatus());
+                    m.put("doctorName", fb.getDoctor().getUser().getFullName());
+                    m.put("patientName", fb.getPatient().getUser().getFullName());
+                    m.put("createdAt", fb.getCreatedAt());
+                    return m;
+                });
+    }
+
     @Transactional
     public Map<String, Object> moderateFeedback(Long feedbackId, String moderationStatus) {
         if (!List.of("APPROVED", "HIDDEN", "DELETED").contains(moderationStatus)) {
@@ -300,7 +318,7 @@ public class ManagerService {
     // Backend SQL/JPQL Dashboard & Reports (Point 3.3)
     @Transactional(readOnly = true)
     public Map<String, Object> getDashboardReports() {
-        List<Map<String, Object>> todaySessions = sessionRepository.findBySessionDateOrderByStartTimeAsc(LocalDate.now())
+        List<Map<String, Object>> todaySessions = sessionRepository.findBySessionDateOrderByStartTimeAsc(LocalDate.now(ZoneId.of("Asia/Colombo")))
                 .stream()
                 .map(publicCatalogService::toSessionDto)
                 .toList();

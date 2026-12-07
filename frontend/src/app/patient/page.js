@@ -77,8 +77,15 @@ export default function PatientDashboardPage() {
     }
   }
 
+  const todayColombo = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Colombo',
+  }).format(new Date());
+
   const activeRunning = appointments.find(
-    (a) => a.sessionStatus === 'IN_PROGRESS' && ['BOOKED', 'ARRIVED', 'IN_CONSULTATION'].includes(a.status)
+    (a) =>
+      a.sessionDate === todayColombo &&
+      a.sessionStatus === 'IN_PROGRESS' &&
+      ['BOOKED', 'ARRIVED', 'IN_CONSULTATION'].includes(a.status)
   );
 
   return (

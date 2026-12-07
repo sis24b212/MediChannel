@@ -164,14 +164,14 @@ public class ManagerController {
                 .body(managerService.createNotice(managerId, body.getOrDefault("title", ""), body.getOrDefault("content", ""), body.get("priority")));
     }
 
-    @GetMapping("/feedback")
-    public ResponseEntity<?> listFeedback(
+   @GetMapping("/feedback")
+    public ResponseEntity<Page<Map<String, Object>>> listFeedback(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        return ResponseEntity.ok(
-                feedbackRepository.findByModerationStatusNotOrderByCreatedAtDesc("DELETED", PageRequest.of(page, size))
-        );
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(managerService.listFeedback(page, size));
     }
 
     @PatchMapping("/feedback/{id}")
