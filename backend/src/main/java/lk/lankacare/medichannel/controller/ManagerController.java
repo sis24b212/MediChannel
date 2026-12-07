@@ -166,6 +166,31 @@ public class ManagerController {
                 .body(managerService.createNotice(managerId, body.getOrDefault("title", ""), body.getOrDefault("content", ""), body.get("priority")));
     }
 
+    @PutMapping("/notices/{id}")
+    public ResponseEntity<?> updateNotice(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body
+    ) {
+        return ResponseEntity.ok(
+                managerService.updateNotice(
+                        id,
+                        body.getOrDefault("title", ""),
+                        body.getOrDefault("content", ""),
+                        body.get("priority")
+                )
+        );
+    }
+
+    @PatchMapping("/notices/{id}/status")
+    public ResponseEntity<?> setNoticeActive(
+            @PathVariable Long id,
+            @RequestBody Map<String, Boolean> body
+    ) {
+        return ResponseEntity.ok(
+                managerService.setNoticeActive(id, Boolean.TRUE.equals(body.get("active")))
+        );
+    }
+
    @GetMapping("/feedback")
     public ResponseEntity<Page<Map<String, Object>>> listFeedback(
             @RequestParam(defaultValue = "0") int page,

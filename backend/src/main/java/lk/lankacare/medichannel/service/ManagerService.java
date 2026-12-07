@@ -284,6 +284,7 @@ public class ManagerService {
                     m.put("title", n.getTitle());
                     m.put("content", n.getContent());
                     m.put("priority", n.getPriority());
+                    m.put("active", n.isActive());
                     m.put("publishedAt", n.getPublishedAt());
                     return m;
                 })
@@ -299,6 +300,35 @@ public class ManagerService {
         n.setPriority(priority != null ? priority.toUpperCase() : "NORMAL");
         n.setCreatedBy(manager);
         return noticeRepository.save(n);
+    }
+
+    @Transactional
+    public Map<String, Object> updateNotice(Long noticeId, String title, String content, String priority) {
+        Notice n = noticeRepository.findById(noticeId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Notice not found."));
+        n.setTitle(title.trim());
+        n.setContent(content.trim());
+        if (priority != null && !priority.isBlank()) {
+            n.setPriority(priority.trim().toUpperCase());
+        }
+        noticeRepository.save(n);
+        Map<String, Object> m = new HashMap<>();
+        m.put("id", n.getId());
+        m.put("title", n.getTitle());
+        m.put("content", n.getContent());
+        m.put("priority", n.getPriority());
+        m.put("active", n.isActive());
+        m.put("publishedAt", n.getPublishedAt());
+        return m;
+    }
+
+    @Transactional
+    public Map<String, Object> setNoticeActive(Long noticeId, boolean active) {
+        Notice n = noticeRepository.findById(noticeId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Notice not found."));
+        n.setActive(active);
+        noticeRepository.save(n);
+        return Map.of("id", n.getId(), "active", n.isActive());
     }
 
     @Transactional(readOnly = true)
