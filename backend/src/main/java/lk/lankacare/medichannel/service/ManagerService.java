@@ -275,6 +275,21 @@ public class ManagerService {
         return toReceptionDto(appt);
     }
 
+@Transactional(readOnly = true)
+    public List<Map<String, Object>> listNotices() {
+        return noticeRepository.findAllByOrderByPublishedAtDesc().stream()
+                .map(n -> {
+                    Map<String, Object> m = new HashMap<>();
+                    m.put("id", n.getId());
+                    m.put("title", n.getTitle());
+                    m.put("content", n.getContent());
+                    m.put("priority", n.getPriority());
+                    m.put("publishedAt", n.getPublishedAt());
+                    return m;
+                })
+                .toList();
+    }
+
     public Notice createNotice(Long managerUserId, String title, String content, String priority) {
         User manager = userRepository.findById(managerUserId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Manager account not found."));

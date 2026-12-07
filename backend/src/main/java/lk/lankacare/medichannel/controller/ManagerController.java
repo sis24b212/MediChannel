@@ -153,8 +153,10 @@ public class ManagerController {
     // ---- Notices & Feedback Moderation ----
 
     @GetMapping("/notices")
-    public ResponseEntity<List<Notice>> allNotices() {
-        return ResponseEntity.ok(noticeRepository.findAllByOrderByPublishedAtDesc());
+    public ResponseEntity<List<Map<String, Object>>> allNotices() {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(managerService.listNotices());
     }
 
     @PostMapping("/notices")
