@@ -225,6 +225,16 @@ public class ManagerService {
             }
         }
 
+        // Notify the doctor that their session was cancelled
+        realtimeEventService.sendUserNotification(
+                session.getDoctor().getUser(),
+                "SESSION_CANCELLED",
+                "Channelling Session Cancelled",
+                "Your " + session.getSessionType().toLowerCase() + " session on "
+                        + session.getSessionDate() + " (" + session.getStartTime() + "–" + session.getEndTime()
+                        + ") has been cancelled by the Channelling Manager."
+        );
+
         realtimeEventService.broadcastQueueUpdate(session.getId(), session.getCurrentServingNumber(), "CANCELLED", session.getDelayMinutes());
         auditService.record(managerUserId, "MANAGER", "SESSION_CANCELLED", "SESSION", String.valueOf(sessionId), ip, "Session and all appointments cancelled");
         return publicCatalogService.toSessionDto(session);
